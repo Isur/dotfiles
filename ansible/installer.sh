@@ -117,8 +117,22 @@ brew_install() {
 	if brew install ${flags[@]+"${flags[@]}"} "${to_install[@]}"; then
 		return 0
 	fi
-	echo "==> [$group] batch install failed, retrying one by one"
+	echo "==> [$group] batch install failed, rechecking before retrying one by one"
 	for package in "${to_install[@]}"; do
+		# The batch may have installed this package or one of its dependencies.
+		load_brew_installed
+		short="${package##*/}"
+		if [ "$kind" == "cask" ]; then
+			if in_list "$short" "$BREW_CASKS"; then
+				continue
+			elif cask_present_outside_brew "$package"; then
+				echo "==> [$group] $package: already installed outside Homebrew, skipping"
+				EXTERNAL+=("$package")
+				continue
+			fi
+		elif in_list "$short" "$BREW_FORMULAE"; then
+			continue
+		fi
 		brew install ${flags[@]+"${flags[@]}"} "$package" || FAILED+=("$package")
 	done
 }
