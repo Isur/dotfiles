@@ -56,29 +56,32 @@ in_list() {
 # Casks without App/Font artifacts (pkg installers, binaries) can't be
 # detected and are left to brew.
 cask_present_outside_brew() {
-	local cask="$1" info artifacts line name found=0
-	info="$(brew info --cask "$cask" 2>/dev/null)" || return 1
-	artifacts="$(printf '%s\n' "$info" | awk '/^==> Artifacts/ {a=1; next} /^==> / {a=0} a')"
-	while IFS= read -r line; do
-		case "$line" in
-			*" (App)")
-				name="${line% (App)}"
-				name="${name##*-> }"
-				name="${name##*/}"
-				[ -d "/Applications/$name" ] || [ -d "$HOME/Applications/$name" ] || return 1
-				found=1
-				;;
-			*" (Font)")
-				name="${line% (Font)}"
-				name="${name##*/}"
-				[ -f "$HOME/Library/Fonts/$name" ] || [ -f "/Library/Fonts/$name" ] || return 1
-				found=1
-				;;
-		esac
-	done <<EOF
-$artifacts
-EOF
-	[ "$found" -eq 1 ]
+	local info
+	info="$(brew info --json=v2 --cask "$1" 2>/dev/null)" || return 1
+	python3 -c '
+import json
+import os
+import sys
+
+found = False
+for cask in json.load(sys.stdin)["casks"]:
+    for artifact in cask["artifacts"]:
+        for kind, directories, exists in (
+            ("app", ("/Applications", "~/Applications"), os.path.isdir),
+            ("font", ("~/Library/Fonts", "/Library/Fonts"), os.path.isfile),
+        ):
+            if kind not in artifact:
+                continue
+            source = artifact[kind][0]
+            options = next((value for value in artifact[kind][1:] if isinstance(value, dict)), {})
+            target = artifact.get("target") or options.get("target") or os.path.basename(source)
+            paths = [target] if os.path.isabs(target) or target.startswith("~/") else []
+            paths.extend(os.path.join(directory, os.path.basename(target)) for directory in directories)
+            if not any(exists(os.path.expanduser(path)) for path in paths):
+                sys.exit(1)
+            found = True
+sys.exit(0 if found else 1)
+' <<<"$info"
 }
 
 brew_install() {
