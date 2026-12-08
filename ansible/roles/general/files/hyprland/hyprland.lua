@@ -198,39 +198,6 @@ hl.window_rule({
 	content = "game",
 })
 
-hl.window_rule({
-	name = "jetbrains-splash-tag",
-	match = { class = "^(jetbrains-.*)$", title = "^(splash)$" },
-	tag = "+jetbrains-splash",
-	float = true,
-})
-hl.window_rule({ name = "jetbrains-splash-center", match = { tag = "jetbrains-splash" }, center = true })
-hl.window_rule({ name = "jetbrains-splash-nofocus", match = { tag = "jetbrains-splash" }, no_focus = true })
-hl.window_rule({ name = "jetbrains-splash-noborder", match = { tag = "jetbrains-splash" }, border_size = 0 })
-
-hl.window_rule({
-	name = "jetbrains-popup-tag",
-	match = { class = "^(jetbrains-.*)$", title = "^$" },
-	tag = "+jetbrains",
-	float = true,
-})
-hl.window_rule({ name = "jetbrains-popup-center", match = { tag = "jetbrains" }, center = true })
-hl.window_rule({ name = "jetbrains-popup-stayfocused", match = { tag = "jetbrains" }, stay_focused = true })
-hl.window_rule({ name = "jetbrains-popup-noborder", match = { tag = "jetbrains" }, border_size = 0 })
-hl.window_rule({
-	name = "jetbrains-popup-size",
-	match = { class = "^(jetbrains-.*)$", title = "^$" },
-	float = true,
-	size = ">50% >50%",
-})
-
-hl.window_rule({
-	name = "jetbrains-tooltips-noinitialfocus",
-	match = { class = "^(jetbrains-.*)$", title = "^(win.*)$" },
-	float = true,
-	no_initial_focus = true,
-})
-
 hl.window_rule({ name = "suppress-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 
 hl.window_rule({
