@@ -42,7 +42,8 @@ hl.config({
 		gaps_in = 0,
 	},
 	render = {
-		direct_scanout = 0,
+		-- 2 = only for windows with content type "game" (see the wow rule)
+		direct_scanout = 2,
 		cm_auto_hdr = 0,
 	},
 	decoration = {
@@ -194,6 +195,7 @@ hl.window_rule({
 	match = { class = "^(steam_app_default)$", title = "^(World of Warcraft)$" },
 	workspace = "5",
 	fullscreen = true,
+	content = "game",
 })
 
 hl.window_rule({
