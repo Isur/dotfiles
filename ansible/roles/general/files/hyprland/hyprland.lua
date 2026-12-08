@@ -38,22 +38,21 @@ hl.config({
 			nogroup_border_active = "0xffff00ff",
 		},
 		layout = "master",
+		gaps_out = 0,
+		gaps_in = 0,
 	},
 	render = {
 		direct_scanout = 0,
 		cm_auto_hdr = 0,
 	},
+	decoration = {
+		shadow = { enabled = false },
+		blur = { enabled = false },
+		glow = { enabled = false },
+	},
 })
 
-hl.curve("calm", { type = "bezier", points = { { 0.2, 0.9 }, { 0.3, 1.0 } } })
-
-hl.animation({ leaf = "global", enabled = true, speed = 5.5, bezier = "calm" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5.5, bezier = "calm", style = "fade" })
-hl.animation({ leaf = "windows", enabled = true, speed = 5.0, bezier = "calm", style = "popin 95%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.8, bezier = "calm", style = "popin 95%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 5.2, bezier = "calm", style = "popin 95%" })
-hl.animation({ leaf = "layers", enabled = true, speed = 5.0, bezier = "calm", style = "fade" })
-hl.animation({ leaf = "fadeSwitch", enabled = true, speed = 6.0, bezier = "calm" })
+hl.animation({ leaf = "global", enabled = false })
 
 hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/lib/pam_kwallet_init")
