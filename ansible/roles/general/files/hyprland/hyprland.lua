@@ -69,6 +69,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("nm-applet")
 	hl.exec_cmd("syncthing")
 	hl.exec_cmd("caddy run --config ~/Developer/Global/config/caddy/Caddyfile")
+	hl.exec_cmd("solaar -w hide")
 end)
 
 local function apply_reload_exec()
