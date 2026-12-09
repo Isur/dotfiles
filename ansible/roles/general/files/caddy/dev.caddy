@@ -1,0 +1,11 @@
+# Local dev reverse proxies, served by the system caddy.service.
+# Installed to /etc/caddy/conf.d/ (imported by the packaged /etc/caddy/Caddyfile).
+# *.localhost always gets certificates from Caddy's internal CA; no `tls internal` needed.
+
+server.localhost {
+	reverse_proxy localhost:3000
+}
+
+site.localhost {
+	reverse_proxy localhost:5173
+}

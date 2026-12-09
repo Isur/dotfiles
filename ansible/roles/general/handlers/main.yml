@@ -1,0 +1,12 @@
+# vim:ft=yaml.ansible
+---
+- name: Reload caddy
+  become: true
+  ansible.builtin.systemd:
+    name: caddy
+    state: reloaded
+
+- name: Update CA trust
+  become: true
+  ansible.builtin.command: update-ca-trust
+  changed_when: true

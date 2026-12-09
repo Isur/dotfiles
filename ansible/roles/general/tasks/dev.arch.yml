@@ -43,3 +43,38 @@
   ansible.builtin.user:
     user: "{{ ansible_facts['user_id'] }}"
     shell: /usr/bin/zsh
+
+- name: Arch | Caddy dev sites
+  become: true
+  ansible.builtin.copy:
+    src: caddy/dev.caddy
+    dest: /etc/caddy/conf.d/dev.caddy
+    owner: root
+    group: root
+    mode: '644'
+    validate: caddy validate --adapter caddyfile --config %s
+  notify: Reload caddy
+
+- name: Arch | Enable caddy
+  become: true
+  ansible.builtin.systemd:
+    name: caddy
+    enabled: true
+    state: started
+
+- name: Arch | Wait for caddy local CA
+  become: true
+  ansible.builtin.wait_for:
+    path: /var/lib/caddy/pki/authorities/local/root.crt
+    timeout: 30
+
+- name: Arch | Install caddy local CA as trust anchor
+  become: true
+  ansible.builtin.copy:
+    src: /var/lib/caddy/pki/authorities/local/root.crt
+    remote_src: true
+    dest: /etc/ca-certificates/trust-source/anchors/caddy-local.crt
+    owner: root
+    group: root
+    mode: '644'
+  notify: Update CA trust
