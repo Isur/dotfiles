@@ -46,6 +46,10 @@ Each group should represent ONE logical change that can be described in a single
 - `ci`: Changes to CI configuration files and scripts
 - `chore`: Other changes that don't modify src or test files
 
+### Fixups of Unpushed Commits
+
+If a group corrects a commit that isn't pushed yet (`git branch -r --contains <commit>` lists nothing; the upstream alone doesn't tell, as it may not be where the branch was pushed), don't make a new `fix:` commit for it. Commit it as a fixup of that commit, so it can be folded in later with `git rebase -i --autosquash`. Find the commit with `git log` or `git blame`. A change to a commit that's already pushed, or that corrects several commits at once, is an ordinary commit.
+
 ## 3. Commit
 
 After groupping all the changes create commits.
@@ -53,7 +57,11 @@ After groupping all the changes create commits.
   ```bash
   git add path/to/file-one.ext path/to/file-two.ext
   git commit -m "commit message here"
+  # a group that corrects an unpushed commit:
+  git commit --fixup=abc1234
   ```
+
+Don't fold the fixups yourself (no rebase or amend) unless the user asks: the project may need the commits as they are, for example while they're under review.
 
 ## 4. Feedback
 
