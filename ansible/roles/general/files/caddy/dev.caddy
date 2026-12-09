@@ -1,5 +1,6 @@
-# Local dev reverse proxies, served by the system caddy.service.
-# Installed to /etc/caddy/conf.d/ (imported by the packaged /etc/caddy/Caddyfile).
+# Local dev reverse proxies, served by the caddy service.
+# Arch: /etc/caddy/conf.d/ (imported by the packaged /etc/caddy/Caddyfile, systemd caddy.service).
+# macOS: <brew prefix>/etc/caddy/conf.d/ (imported by <brew prefix>/etc/Caddyfile, `brew services`).
 # *.localhost always gets certificates from Caddy's internal CA; no `tls internal` needed.
 
 server.localhost {

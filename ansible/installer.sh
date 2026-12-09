@@ -448,7 +448,8 @@ if [ "$SYSTEM" == "Darwin" ]; then
 		unzip \
 		resvg \
 		imagemagick \
-		syncthing
+		syncthing \
+		caddy
 
 	brew services start sketchybar || FAILED+=("sketchybar (service start)")
 
