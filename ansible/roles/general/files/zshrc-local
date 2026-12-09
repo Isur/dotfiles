@@ -72,3 +72,4 @@ if [ -f "$HOME/.config/lazygit/themes/noctalia.yml" ]; then
 fi
 export BROWSER="brave"
 export PLANNOTATOR_BROWSER="Brave Browser"
+export TACO_WEB_URL=https://taco.localhost/
