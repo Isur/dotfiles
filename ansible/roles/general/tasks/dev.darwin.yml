@@ -54,6 +54,7 @@
   ansible.builtin.copy:
     src: caddy/dev.caddy
     dest: "{{ brew_prefix.stdout }}/etc/caddy/conf.d/dev.caddy"
+    force: false
     mode: '644'
     validate: caddy validate --adapter caddyfile --config %s
   notify: Restart caddy (Darwin)
@@ -83,36 +84,26 @@
   when: not (caddy_service.stdout | from_json)[0].running
   changed_when: true
 
-- name: Darwin | Wait for caddy local CA
-  ansible.builtin.wait_for:
-    path: "{{ ansible_facts['env']['HOME'] }}/Library/Application Support/Caddy/pki/authorities/local/root.crt"
-    timeout: 30
+# The Homebrew service sets XDG_DATA_HOME to <prefix>/var/lib.
+- name: Darwin | Configure trust for the Homebrew caddy CA
+  vars:
+    caddy_ca_root: "{{ brew_prefix.stdout }}/var/lib/caddy/pki/authorities/local/root.crt"
+  block:
+    - name: Darwin | Wait for the Homebrew caddy CA
+      ansible.builtin.wait_for:
+        path: "{{ caddy_ca_root }}"
+        timeout: 30
 
-- name: Darwin | Caddy local CA fingerprint
-  ansible.builtin.shell: >-
-    set -o pipefail &&
-    openssl x509 -noout -fingerprint -sha1
-    -in "$HOME/Library/Application Support/Caddy/pki/authorities/local/root.crt"
-    | cut -d= -f2 | tr -d ':'
-  register: caddy_ca_sha1
-  changed_when: false
-  check_mode: false
+    - name: Darwin | Check whether macOS trusts the Homebrew caddy CA
+      ansible.builtin.command: security verify-cert -c {{ caddy_ca_root | quote }} -p basic
+      register: caddy_ca_trust
+      changed_when: false
+      failed_when: false
 
-- name: Darwin | Check caddy local CA in system keychain
-  ansible.builtin.shell: >-
-    set -o pipefail &&
-    security find-certificate -a -Z /Library/Keychains/System.keychain
-    | grep -qi "{{ caddy_ca_sha1.stdout }}"
-  register: caddy_ca_trusted
-  changed_when: false
-  failed_when: false
-  check_mode: false
-
-- name: Darwin | Trust caddy local CA
-  become: true
-  ansible.builtin.command: >-
-    security add-trusted-cert -d -r trustRoot
-    -k /Library/Keychains/System.keychain
-    "{{ ansible_facts['env']['HOME'] }}/Library/Application Support/Caddy/pki/authorities/local/root.crt"
-  when: caddy_ca_trusted.rc != 0
-  changed_when: true
+    - name: Darwin | Trust the Homebrew caddy CA
+      become: true
+      ansible.builtin.command: >-
+        security add-trusted-cert -d -r trustRoot
+        -k /Library/Keychains/System.keychain {{ caddy_ca_root | quote }}
+      when: caddy_ca_trust.rc | default(0) != 0
+      changed_when: true
