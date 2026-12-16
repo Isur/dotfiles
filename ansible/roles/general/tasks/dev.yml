@@ -254,6 +254,7 @@
   vars:
     links:
       - { src: "nvim", dest: "{{ ansible_facts['env']['HOME'] }}/.config/nvim" }
+      - { src: "rex", dest: "{{ ansible_facts['env']['HOME'] }}/.config/rex" }
       - { src: "zshrc-local", dest: "{{ ansible_facts['env']['HOME'] }}/.zshrc" }
       - { src: "tmux.conf", dest: "{{ ansible_facts['env']['HOME'] }}/.tmux.conf" }
       - { src: "yazi/keymap.toml", dest: "{{ ansible_facts['env']['HOME'] }}/.config/yazi/keymap.toml"}
